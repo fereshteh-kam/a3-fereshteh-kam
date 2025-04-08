@@ -1,20 +1,26 @@
 #include <iostream>
 #include <string>
+#include <cmath>
 using namespace std;
 
+const string frac1= "+\\frac{" ;
+const string frac2= "}{" ;
+const string frac3= "}";
+
 string generateLatex(int end,int now=1 ){
-    if (now > end)
+    int upNumber=2 *now;
+    if (upNumber >= end)
         return to_string(now);
 
-    return to_string(now) + "+\\frac{" + generateLatex(end,now * 2) + "}{" + generateLatex(end,(now * 2) + 1) + "}";
+    return to_string(now) + frac1 + generateLatex(end,upNumber) + frac2 + generateLatex(end,upNumber+1) + frac3;
 }
 
 int main(){
-    int n;
+    int n,endNumber=0;
     cin >> n;
-    if (n == 1)
-        cout << 1 << endl;
-    else
-        cout << generateLatex(n) << endl;
+    for (int i=0;i<n;i++){
+        endNumber += pow(2,i);
+    }
+    cout << generateLatex(endNumber) << endl;
     return 0;
 }
