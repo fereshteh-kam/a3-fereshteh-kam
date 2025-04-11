@@ -7,16 +7,14 @@ using namespace std;
 const int EXIT = -1;
 const int NOT_FOUND = -1;
 
-void distributeGifts(const vector<int> &ages, vector<int> &gifts, vector<int> &received, int curPerson, const int &n)
-{
+void distributeGifts(const vector<int> &ages, vector<int> &gifts, vector<int> &received, int curPerson, const int &n){
 
     int rightIndex = NOT_FOUND, rightAge = NOT_FOUND;
     for (int i = curPerson + 1; i < n; i++){
         if (gifts[i] == EXIT)
             break;
 
-        if (ages[i] > rightAge)
-        {
+        if (ages[i] > rightAge){
             rightAge = ages[i];
             rightIndex = i;
         }
@@ -26,8 +24,7 @@ void distributeGifts(const vector<int> &ages, vector<int> &gifts, vector<int> &r
         if (gifts[i] == EXIT)
             break;
         
-        if (ages[i] > leftAge)
-        {
+        if (ages[i] > leftAge){
             leftAge = ages[i];
             leftIndex = i;
         }
@@ -56,8 +53,7 @@ void distributeGifts(const vector<int> &ages, vector<int> &gifts, vector<int> &r
     }
 }
 
-int main()
-{
+int main(){
     int n;
     cin >> n;
 
@@ -76,10 +72,9 @@ int main()
     vector<int> received(n, 0);
     distributeGifts(ages, gifts, received, sultan, n );
 
-    for (int result : received){
-        cout << result << " ";
+    for (int i=0 ; i<received.size()-1; i++){
+        cout << received[i] << " ";
     }
-    cout << endl;
-
+    cout << received[received.size()-1];
     return 0;
 }
