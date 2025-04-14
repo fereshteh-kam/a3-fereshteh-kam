@@ -7,70 +7,74 @@ using namespace std;
 const int EXIT = -1;
 const int NOT_FOUND = -1;
 
-void distributeGifts(const vector<int> &ages, vector<int> &gifts, vector<int> &received, int curPerson, const int &n){
-
-    int rightIndex = NOT_FOUND, rightAge = NOT_FOUND;
-    for (int i = curPerson + 1; i < n; i++){
-        if (gifts[i] == EXIT)
+int findLeftOldest(vector<int> &ages,int mainPerson){
+    int index = NOT_FOUND;
+    for (int i = mainPerson - 1; i >= 0; i--){
+        if (ages[i] == EXIT)
             break;
+        if (ages[i] > ages[index])
+            index = i;
+    }
+    return index;
+}
 
-        if (ages[i] > rightAge){
-            rightAge = ages[i];
-            rightIndex = i;
-        }
-    }
-    int leftIndex = NOT_FOUND, leftAge = NOT_FOUND;
-    for (int i = curPerson - 1; i >= 0; i--){
-        if (gifts[i] == EXIT)
+int findRightOldest(vector<int> &ages,int mainPerson){
+    int index = NOT_FOUND;
+    for (int i = mainPerson + 1; i<ages.size(); i++){
+        if (ages[i] == EXIT)
             break;
-        
-        if (ages[i] > leftAge){
-            leftAge = ages[i];
-            leftIndex = i;
-        }
+        if (ages[i] > ages[index])
+            index = i;
     }
+    return index;
+}
+
+void distributeGifts(vector<int> &ages,const vector<int> &gifts, vector<int> &received, int curPerson){
+    int rightIndex = findRightOldest(ages,curPerson);
+    int leftIndex = findLeftOldest(ages,curPerson);
 
     if (leftIndex != NOT_FOUND && rightIndex != NOT_FOUND){
         received[leftIndex] += gifts[curPerson] / 2;
         received[rightIndex] += gifts[curPerson] / 2;
-        gifts[curPerson] = EXIT;
-        distributeGifts(ages, gifts, received, leftIndex, n);
-        distributeGifts(ages, gifts, received, rightIndex, n);
+        ages[curPerson] = EXIT;
+        distributeGifts(ages, gifts, received, leftIndex);
+        distributeGifts(ages, gifts, received, rightIndex);
     }
     else if (leftIndex != NOT_FOUND){
         received[leftIndex] += gifts[curPerson];
-        gifts[curPerson] = EXIT;
-        distributeGifts(ages, gifts, received, leftIndex, n);
+        ages[curPerson] = EXIT;
+        distributeGifts(ages, gifts, received, leftIndex);
     }
     else if (rightIndex != NOT_FOUND){
         received[rightIndex] += gifts[curPerson];
-        gifts[curPerson] = EXIT;
-        distributeGifts(ages, gifts, received, rightIndex, n);
+        ages[curPerson] = EXIT;
+        distributeGifts(ages, gifts, received, rightIndex);
     }
     else{
         received[curPerson] += gifts[curPerson];
-        gifts[curPerson] = EXIT;
+        ages[curPerson] = EXIT;
     }
+}
+
+vector<int> getInput(int numberOfInput){
+    vector<int> list(numberOfInput,0);
+    for ( int i=0;i<numberOfInput ; i++){
+        cin >> list[i];
+    }
+    return list;
 }
 
 int main(){
     int n;
     cin >> n;
 
-    vector<int> ages(n);
-    for (int i = 0; i < n; ++i){
-        cin >> ages[i];
-    }
-
-    vector<int> gifts(n);
-    for (int i = 0; i < n; ++i){
-        cin >> gifts[i];
-    }
+    vector<int> ages=getInput(n);
+    vector<int> gifts=getInput(n);
 
     int sultan= max_element(ages.begin(), ages.end()) - ages.begin();
 
     vector<int> received(n, 0);
-    distributeGifts(ages, gifts, received, sultan, n );
+    distributeGifts(ages, gifts, received, sultan);
 
     for (int i=0 ; i<received.size()-1; i++){
         cout << received[i] << " ";
